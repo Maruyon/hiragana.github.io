@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Belajar Hiragana</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fff8f0;
+  --surface: #ffffff;
+  --border: #f0e8d8;
+  --text: #2a1a0a;
+  --muted: #8a7060;
+  --faint: #c8b8a0;
+  --accent1: #ff6b6b;
+  --accent2: #ffa94d;
+  --accent3: #51cf66;
+  --accent4: #339af0;
+  --accent5: #cc5de8;
+  --accent6: #f06595;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh;}
+
+/* ===== HEADER ===== */
+header{
+  background: linear-gradient(135deg,#ff6b6b,#ffa94d,#51cf66,#339af0,#cc5de8);
+  background-size:300% 300%;
+  animation: gradShift 8s ease infinite;
+  padding:2.5rem 1.5rem 2rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+header::before{
+  content:"ひらがな";
+  position:absolute;font-family:'Noto Serif JP',serif;
+  font-size:9rem;color:rgba(255,255,255,0.07);
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  pointer-events:none;white-space:nowrap;
+}
+.header-tag{display:inline-block;background:rgba(255,255,255,0.25);color:#fff;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:4px 14px;border-radius:999px;margin-bottom:.75rem;}
+header h1{font-family:'Noto Serif JP',serif;font-size:clamp(2rem,5vw,3rem);color:#fff;font-weight:700;margin-bottom:.3rem;text-shadow:0 2px 16px rgba(0,0,0,0.15);}
+header p{color:rgba(255,255,255,.88);font-size:15px;}
+
+/* ===== TABS ===== */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:1.25rem 1rem;background:#fff;border-bottom:2px solid var(--border);position:sticky;top:0;z-index:20;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.tab-btn{padding:7px 18px;border-radius:999px;border:2px solid var(--border);background:transparent;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .18s;}
+.tab-btn:hover{border-color:#ffa94d;color:#ffa94d;}
+.tab-btn.active{background:linear-gradient(135deg,#ff6b6b,#ffa94d);color:#fff;border-color:transparent;box-shadow:0 3px 12px rgba(255,107,107,.35);}
+
+/* ===== MAIN ===== */
+main{max-width:960px;margin:0 auto;padding:2rem 1.25rem 4rem;}
+.page{display:none;animation:fadeUp .3s ease;}
+.page.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== SECTION TITLE ===== */
+.sec-title{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:"";flex:1;height:2px;background:var(--border);border-radius:2px;}
+
+/* ===== ROW LABEL ===== */
+.row-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:1.5rem 0 .6rem;padding-left:4px;}
+
+/* ===== HIRAGANA GRID ===== */
+.hira-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px;margin-bottom:.5rem;}
+.hira-card{
+  background:#fff;
+  border:2px solid var(--border);
+  border-radius:18px;
+  padding:14px 8px 10px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .18s;
+  position:relative;
+  overflow:hidden;
+}
+.hira-card::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,107,107,.08),rgba(255,169,77,.08));
+  opacity:0;transition:opacity .18s;
+}
+.hira-card:hover{border-color:#ffa94d;transform:translateY(-3px);box-shadow:0 6px 20px rgba(255,169,77,.2);}
+.hira-card:hover::before{opacity:1;}
+.hira-char{font-family:'Noto Serif JP',serif;font-size:2.2rem;line-height:1;margin-bottom:4px;color:var(--text);}
+.hira-roma{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);}
+.hira-card.learned{border-color:#51cf66;background:#f0fdf4;}
+.hira-card.learned .hira-roma{color:#2f9e44;}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:none;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:#fff;border-radius:28px;width:100%;max-width:460px;overflow:hidden;animation:popIn .25s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-hero{padding:2rem 2rem 1.5rem;text-align:center;position:relative;}
+.modal-close{position:absolute;top:1rem;right:1rem;width:32px;height:32px;border-radius:50%;border:none;background:rgba(0,0,0,.08);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--muted);}
+.modal-big-char{font-family:'Noto Serif JP',serif;font-size:6rem;line-height:1;margin-bottom:.3rem;}
+.modal-reading{font-size:1.1rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.25rem;}
+.modal-romaji{font-size:14px;color:var(--muted);}
+.modal-body{padding:0 1.5rem 1.5rem;}
+
+/* stroke order steps */
+.stroke-section{margin-bottom:1.25rem;}
+.stroke-label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:.5rem;}
+.stroke-steps-wrap{background:#f8f5f0;border-radius:14px;padding:1rem;}
+.stroke-steps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.stroke-step{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.stroke-step-num{font-size:10px;font-weight:800;color:var(--muted);}
+.stroke-step svg{width:60px;height:60px;background:#fff;border-radius:10px;border:1.5px solid var(--border);}
+.stroke-step svg .done{stroke:#333;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.stroke-step svg .current{stroke:#ff6b6b;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round;}
+.stroke-step svg .arrow{fill:#ff6b6b;}
+.stroke-step svg .num-badge{font-size:8px;font-weight:800;fill:#ff6b6b;}
+.stroke-no-data{font-size:13px;color:var(--muted);text-align:center;padding:.5rem;}
+
+/* word examples */
+.word-examples{margin-bottom:1.25rem;}
+.word-list{display:flex;flex-direction:column;gap:8px;}
+.word-item{background:#f8f5f0;border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
+.word-jp{font-family:'Noto Serif JP',serif;font-size:1.1rem;color:var(--text);}
+.word-id{font-size:13px;color:var(--muted);}
+.word-speak{border:none;background:transparent;cursor:pointer;font-size:18px;padding:2px 6px;border-radius:8px;transition:background .15s;}
+.word-speak:hover{background:rgba(255,107,107,.12);}
+
+/* audio btn */
+.audio-btn{width:100%;padding:10px;border-radius:14px;border:none;background:linear-gradient(135deg,#339af0,#cc5de8);color:#fff;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:1rem;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .15s;}
+.audio-btn:hover{opacity:.88;}
+
+/* mark learned */
+.learned-btn{width:100%;padding:10px;border-radius:14px;border:2px solid #51cf66;background:transparent;color:#2f9e44;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;}
+.learned-btn.done{background:#51cf66;color:#fff;}
+
+/* ===== QUIZ PAGE ===== */
+.quiz-wrap{max-width:560px;margin:0 auto;}
+.quiz-score-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;}
+.quiz-score{font-size:13px;font-weight:700;color:var(--muted);}
+.quiz-progress{flex:1;height:8px;background:var(--border);border-radius:999px;margin:0 1rem;overflow:hidden;}
+.quiz-progress-fill{height:100%;background:linear-gradient(90deg,#51cf66,#339af0);border-radius:999px;transition:width .4s ease;}
+.quiz-card{background:#fff;border-radius:24px;padding:2rem;text-align:center;border:2px solid var(--border);margin-bottom:1.25rem;box-shadow:0 4px 20px rgba(0,0,0,.05);}
+.quiz-question{font-family:'Noto Serif JP',serif;font-size:5rem;line-height:1;margin-bottom:.5rem;}
+.quiz-hint{font-size:13px;color:var(--faint);margin-bottom:1.5rem;}
+.quiz-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.quiz-choice{padding:14px;border-radius:16px;border:2px solid var(--border);background:#fff;font-family:'Nunito',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:all .18s;letter-spacing:.05em;}
+.quiz-choice:hover:not(:disabled){border-color:#ffa94d;background:#fffbf0;}
+.quiz-choice.correct{background:#f0fdf4;border-color:#51cf66;color:#2f9e44;}
+.quiz-choice.wrong{background:#fff5f5;border-color:#ff6b6b;color:#c92a2a;}
+.quiz-choice:disabled{cursor:default;}
+.quiz-next{margin-top:1.25rem;width:100%;padding:12px;border-radius:16px;border:none;background:linear-gradient(135deg,#ff6b6b,#ffa94d);color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:none;}
+.quiz-result{text-align:center;padding:2rem;background:#fff;border-radius:24px;border:2px solid var(--border);}
+.quiz-result .big{font-size:4rem;margin-bottom:.5rem;}
+.quiz-result h3{font-size:1.4rem;font-weight:800;margin-bottom:.5rem;}
+.quiz-result p{color:var(--muted);font-size:14px;margin-bottom:1.25rem;}
+.quiz-restart{padding:12px 28px;border-radius:999px;border:none;background:linear-gradient(135deg,#ff6b6b,#ffa94d);color:#fff;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;cursor:pointer;}
+.quiz-type-select{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.quiz-type-btn{padding:6px 16px;border-radius:999px;border:2px solid var(--border);background:transparent;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;}
+.quiz-type-btn.active{background:linear-gradient(135deg,#339af0,#cc5de8);color:#fff;border-color:transparent;}
+
+/* ===== KREATOR ===== */
+footer{background:#fff;border-top:2px solid var(--border);padding:2rem 1.5rem;}
+.creator-inner{max-width:960px;margin:0 auto;}
+.creator-label{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:1rem;}
+.creator-card{display:flex;align-items:center;gap:1.25rem;background:linear-gradient(135deg,#667eea,#f093fb);border-radius:20px;padding:1.5rem 1.75rem;}
+.creator-avatar{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0;border:3px solid rgba(255,255,255,.4);}
+.creator-name{font-size:1.1rem;font-weight:800;color:#fff;margin-bottom:4px;}
+.creator-desc{font-size:13px;color:rgba(255,255,255,.85);line-height:1.6;}
+
+@media(max-width:600px){
+  .hira-grid{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;}
+  .hira-card{padding:10px 4px 8px;}
+  .hira-char{font-size:1.8rem;}
+  .quiz-question{font-size:4rem;}
+  .creator-card{flex-direction:column;text-align:center;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-tag">SMA · Bahasa Jepang</div>
+  <h1>Hiragana (ひらがな)</h1>
+  <p>Belajar huruf dasar Jepang dengan cara yang menyenangkan 🌸</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('dasar',this)">Hiragana Dasar</button>
+  <button class="tab-btn" onclick="switchTab('dakuten',this)">Dakuten (゛゜)</button>
+  <button class="tab-btn" onclick="switchTab('gabungan',this)">Huruf Gabungan</button>
+  <button class="tab-btn" onclick="switchTab('kuis',this)">🎯 Kuis</button>
+</div>
+
+<main>
+
+<!-- ===== PAGE: DASAR ===== -->
+<div class="page active" id="page-dasar">
+  <div class="row-label">Baris あ — Vokal Dasar</div>
+  <div class="hira-grid" id="grid-a"></div>
+  <div class="row-label">Baris か — K</div>
+  <div class="hira-grid" id="grid-ka"></div>
+  <div class="row-label">Baris さ — S</div>
+  <div class="hira-grid" id="grid-sa"></div>
+  <div class="row-label">Baris た — T</div>
+  <div class="hira-grid" id="grid-ta"></div>
+  <div class="row-label">Baris な — N</div>
+  <div class="hira-grid" id="grid-na"></div>
+  <div class="row-label">Baris は — H</div>
+  <div class="hira-grid" id="grid-ha"></div>
+  <div class="row-label">Baris ま — M</div>
+  <div class="hira-grid" id="grid-ma"></div>
+  <div class="row-label">Baris や — Y</div>
+  <div class="hira-grid" id="grid-ya"></div>
+  <div class="row-label">Baris ら — R</div>
+  <div class="hira-grid" id="grid-ra"></div>
+  <div class="row-label">Baris わ + ん</div>
+  <div class="hira-grid" id="grid-wa"></div>
+</div>
+
+<!-- ===== PAGE: DAKUTEN ===== -->
+<div class="page" id="page-dakuten">
+  <div class="row-label">Baris が — G (か + ゛)</div>
+  <div class="hira-grid" id="grid-ga"></div>
+  <div class="row-label">Baris ざ — Z (さ + ゛)</div>
+  <div class="hira-grid" id="grid-za"></div>
+  <div class="row-label">Baris だ — D (た + ゛)</div>
+  <div class="hira-grid" id="grid-da"></div>
+  <div class="row-label">Baris ば — B (は + ゛)</div>
+  <div class="hira-grid" id="grid-ba"></div>
+  <div class="row-label">Baris ぱ — P (は + ゜)</div>
+  <div class="hira-grid" id="grid-pa"></div>
+</div>
+
+<!-- ===== PAGE: GABUNGAN ===== -->
+<div class="page" id="page-gabungan">
+  <p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem;line-height:1.7;">Huruf gabungan dibentuk dari huruf baris <strong>い</strong> + や/ゆ/よ kecil. Dibaca sebagai <strong>satu suku kata</strong>.</p>
+  <div class="row-label">きゃ — KY</div>
+  <div class="hira-grid" id="grid-kya"></div>
+  <div class="row-label">しゃ — SH</div>
+  <div class="hira-grid" id="grid-sha"></div>
+  <div class="row-label">ちゃ — CH</div>
+  <div class="hira-grid" id="grid-cha"></div>
+  <div class="row-label">にゃ — NY</div>
+  <div class="hira-grid" id="grid-nya"></div>
+  <div class="row-label">ひゃ — HY</div>
+  <div class="hira-grid" id="grid-hya"></div>
+  <div class="row-label">みゃ — MY</div>
+  <div class="hira-grid" id="grid-mya"></div>
+  <div class="row-label">りゃ — RY</div>
+  <div class="hira-grid" id="grid-rya"></div>
+  <div class="row-label">ぎゃ — GY</div>
+  <div class="hira-grid" id="grid-gya"></div>
+  <div class="row-label">じゃ — J</div>
+  <div class="hira-grid" id="grid-ja"></div>
+  <div class="row-label">びゃ — BY</div>
+  <div class="hira-grid" id="grid-bya"></div>
+  <div class="row-label">ぴゃ — PY</div>
+  <div class="hira-grid" id="grid-pya"></div>
+</div>
+
+<!-- ===== PAGE: KUIS ===== -->
+<div class="page" id="page-kuis">
+  <div class="quiz-wrap">
+    <div class="quiz-type-select">
+      <button class="quiz-type-btn active" onclick="setQuizType('hira2roma',this)">ひ → roma</button>
+      <button class="quiz-type-btn" onclick="setQuizType('roma2hira',this)">roma → ひ</button>
+    </div>
+    <div id="quiz-container"></div>
+  </div>
+</div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-hero" id="modalHero">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-big-char" id="modalChar"></div>
+      <div class="modal-reading" id="modalReading"></div>
+      <div class="modal-romaji" id="modalRomaji"></div>
+    </div>
+    <div class="modal-body">
+      <div class="stroke-section">
+        <div class="stroke-label">Cara Menulis (Urutan Goresan)</div>
+        <div class="stroke-steps-wrap">
+          <div class="stroke-steps" id="strokeSteps"></div>
+        </div>
+      </div>
+      <div class="word-examples">
+        <div class="stroke-label">Contoh Kata</div>
+        <div class="word-list" id="wordList"></div>
+      </div>
+      <button class="audio-btn" onclick="speakChar()">🔊 Dengarkan Pengucapan</button>
+      <button class="learned-btn" id="learnedBtn" onclick="toggleLearned()">✓ Tandai Sudah Dipelajari</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="creator-inner">
+    <div class="creator-label">Dibuat oleh</div>
+    <div class="creator-card">
+      <div class="creator-avatar">MIM</div>
+      <div>
+        <div class="creator-name">Muhammad Irvan Maryono</div>
+        <div class="creator-desc">Guru Bahasa Jepang & Lulusan Prodi Pendidikan Bahasa Jepang<br>Universitas Negeri Jakarta</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== DATA =====
+const hiraganaData = {
+  // DASAR
+  a:  [{c:'あ',r:'a'},{c:'い',r:'i'},{c:'う',r:'u'},{c:'え',r:'e'},{c:'お',r:'o'}],
+  ka: [{c:'か',r:'ka'},{c:'き',r:'ki'},{c:'く',r:'ku'},{c:'け',r:'ke'},{c:'こ',r:'ko'}],
+  sa: [{c:'さ',r:'sa'},{c:'し',r:'shi'},{c:'す',r:'su'},{c:'せ',r:'se'},{c:'そ',r:'so'}],
+  ta: [{c:'た',r:'ta'},{c:'ち',r:'chi'},{c:'つ',r:'tsu'},{c:'て',r:'te'},{c:'と',r:'to'}],
+  na: [{c:'な',r:'na'},{c:'に',r:'ni'},{c:'ぬ',r:'nu'},{c:'ね',r:'ne'},{c:'の',r:'no'}],
+  ha: [{c:'は',r:'ha'},{c:'ひ',r:'hi'},{c:'ふ',r:'fu'},{c:'へ',r:'he'},{c:'ほ',r:'ho'}],
+  ma: [{c:'ま',r:'ma'},{c:'み',r:'mi'},{c:'む',r:'mu'},{c:'め',r:'me'},{c:'も',r:'mo'}],
+  ya: [{c:'や',r:'ya'},{c:'ゆ',r:'yu'},{c:'よ',r:'yo'}],
+  ra: [{c:'ら',r:'ra'},{c:'り',r:'ri'},{c:'る',r:'ru'},{c:'れ',r:'re'},{c:'ろ',r:'ro'}],
+  wa: [{c:'わ',r:'wa'},{c:'を',r:'wo'},{c:'ん',r:'n'}],
+  // DAKUTEN
+  ga: [{c:'が',r:'ga'},{c:'ぎ',r:'gi'},{c:'ぐ',r:'gu'},{c:'げ',r:'ge'},{c:'ご',r:'go'}],
+  za: [{c:'ざ',r:'za'},{c:'じ',r:'ji'},{c:'ず',r:'zu'},{c:'ぜ',r:'ze'},{c:'ぞ',r:'zo'}],
+  da: [{c:'だ',r:'da'},{c:'ぢ',r:'di'},{c:'づ',r:'du'},{c:'で',r:'de'},{c:'ど',r:'do'}],
+  ba: [{c:'ば',r:'ba'},{c:'び',r:'bi'},{c:'ぶ',r:'bu'},{c:'べ',r:'be'},{c:'ぼ',r:'bo'}],
+  pa: [{c:'ぱ',r:'pa'},{c:'ぴ',r:'pi'},{c:'ぷ',r:'pu'},{c:'ぺ',r:'pe'},{c:'ぽ',r:'po'}],
+  // GABUNGAN
+  kya:[{c:'きゃ',r:'kya'},{c:'きゅ',r:'kyu'},{c:'きょ',r:'kyo'}],
+  sha:[{c:'しゃ',r:'sha'},{c:'しゅ',r:'shu'},{c:'しょ',r:'sho'}],
+  cha:[{c:'ちゃ',r:'cha'},{c:'ちゅ',r:'chu'},{c:'ちょ',r:'cho'}],
+  nya:[{c:'にゃ',r:'nya'},{c:'にゅ',r:'nyu'},{c:'にょ',r:'nyo'}],
+  hya:[{c:'ひゃ',r:'hya'},{c:'ひゅ',r:'hyu'},{c:'ひょ',r:'hyo'}],
+  mya:[{c:'みゃ',r:'mya'},{c:'みゅ',r:'myu'},{c:'みょ',r:'myo'}],
+  rya:[{c:'りゃ',r:'rya'},{c:'りゅ',r:'ryu'},{c:'りょ',r:'ryo'}],
+  gya:[{c:'ぎゃ',r:'gya'},{c:'ぎゅ',r:'gyu'},{c:'ぎょ',r:'gyo'}],
+  ja: [{c:'じゃ',r:'ja'},{c:'じゅ',r:'ju'},{c:'じょ',r:'jo'}],
+  bya:[{c:'びゃ',r:'bya'},{c:'びゅ',r:'byu'},{c:'びょ',r:'byo'}],
+  pya:[{c:'ぴゃ',r:'pya'},{c:'ぴゅ',r:'pyu'},{c:'ぴょ',r:'pyo'}],
+};
+
+// Example words per hiragana character
+const wordExamples = {
+  'あ':[{jp:'あめ',roma:'ame',id:'hujan'},{jp:'あさ',roma:'asa',id:'pagi'},{jp:'あおい',roma:'aoi',id:'biru'}],
+  'い':[{jp:'いぬ',roma:'inu',id:'anjing'},{jp:'いえ',roma:'ie',id:'rumah'},{jp:'いす',roma:'isu',id:'kursi'}],
+  'う':[{jp:'うみ',roma:'umi',id:'laut'},{jp:'うた',roma:'uta',id:'lagu'},{jp:'うえ',roma:'ue',id:'atas'}],
+  'え':[{jp:'えき',roma:'eki',id:'stasiun'},{jp:'えん',roma:'en',id:'yen / taman'},{jp:'えいご',roma:'eigo',id:'bahasa Inggris'}],
+  'お':[{jp:'おかあさん',roma:'okaasan',id:'ibu'},{jp:'おとうさん',roma:'otousan',id:'ayah'},{jp:'おんがく',roma:'ongaku',id:'musik'}],
+  'か':[{jp:'かさ',roma:'kasa',id:'payung'},{jp:'かわ',roma:'kawa',id:'sungai'},{jp:'かお',roma:'kao',id:'wajah'}],
+  'き':[{jp:'きって',roma:'kitte',id:'perangko'},{jp:'きれい',roma:'kirei',id:'cantik/bersih'},{jp:'きのう',roma:'kinou',id:'kemarin'}],
+  'く':[{jp:'くるま',roma:'kuruma',id:'mobil'},{jp:'くに',roma:'kuni',id:'negara'},{jp:'くだもの',roma:'kudamono',id:'buah'}],
+  'け':[{jp:'けいたい',roma:'keitai',id:'hp'},{jp:'けが',roma:'kega',id:'luka'},{jp:'けっこん',roma:'kekkon',id:'pernikahan'}],
+  'こ':[{jp:'こども',roma:'kodomo',id:'anak'},{jp:'こえ',roma:'koe',id:'suara'},{jp:'こうえん',roma:'kouen',id:'taman'}],
+  'さ':[{jp:'さかな',roma:'sakana',id:'ikan'},{jp:'さくら',roma:'sakura',id:'bunga sakura'},{jp:'さむい',roma:'samui',id:'dingin'}],
+  'し':[{jp:'しごと',roma:'shigoto',id:'pekerjaan'},{jp:'しんぶん',roma:'shinbun',id:'koran'},{jp:'しろ',roma:'shiro',id:'putih'}],
+  'す':[{jp:'すし',roma:'sushi',id:'sushi'},{jp:'すき',roma:'suki',id:'suka'},{jp:'すいえい',roma:'suiei',id:'renang'}],
+  'せ':[{jp:'せんせい',roma:'sensei',id:'guru'},{jp:'せかい',roma:'sekai',id:'dunia'},{jp:'せびろ',roma:'sebiro',id:'jas'}],
+  'そ':[{jp:'そら',roma:'sora',id:'langit'},{jp:'そと',roma:'soto',id:'luar'},{jp:'そうじ',roma:'souji',id:'bersih-bersih'}],
+  'た':[{jp:'たべる',roma:'taberu',id:'makan'},{jp:'たのしい',roma:'tanoshii',id:'menyenangkan'},{jp:'たかい',roma:'takai',id:'tinggi/mahal'}],
+  'ち':[{jp:'ちず',roma:'chizu',id:'peta'},{jp:'ちいさい',roma:'chiisai',id:'kecil'},{jp:'ちかてつ',roma:'chikatetsu',id:'kereta bawah tanah'}],
+  'つ':[{jp:'つき',roma:'tsuki',id:'bulan'},{jp:'つくえ',roma:'tsukue',id:'meja'},{jp:'つよい',roma:'tsuyoi',id:'kuat'}],
+  'て':[{jp:'てがみ',roma:'tegami',id:'surat'},{jp:'てんき',roma:'tenki',id:'cuaca'},{jp:'テレビ',roma:'terebi',id:'televisi'}],
+  'と':[{jp:'とり',roma:'tori',id:'burung'},{jp:'ともだち',roma:'tomodachi',id:'teman'},{jp:'とけい',roma:'tokei',id:'jam'}],
+  'な':[{jp:'なまえ',roma:'namae',id:'nama'},{jp:'なつ',roma:'natsu',id:'musim panas'},{jp:'なに',roma:'nani',id:'apa'}],
+  'に':[{jp:'にほん',roma:'nihon',id:'Jepang'},{jp:'にく',roma:'niku',id:'daging'},{jp:'にわ',roma:'niwa',id:'kebun'}],
+  'ぬ':[{jp:'ぬいぐるみ',roma:'nuigurumi',id:'boneka'},{jp:'ぬる',roma:'nuru',id:'mengoleskan'},{jp:'ぬの',roma:'nuno',id:'kain'}],
+  'ね':[{jp:'ねこ',roma:'neko',id:'kucing'},{jp:'ねる',roma:'neru',id:'tidur'},{jp:'ねつ',roma:'netsu',id:'demam'}],
+  'の':[{jp:'のみもの',roma:'nomimono',id:'minuman'},{jp:'のる',roma:'noru',id:'naik (kendaraan)'},{jp:'のど',roma:'nodo',id:'tenggorokan'}],
+  'は':[{jp:'はな',roma:'hana',id:'bunga/hidung'},{jp:'はし',roma:'hashi',id:'sumpit/jembatan'},{jp:'はる',roma:'haru',id:'musim semi'}],
+  'ひ':[{jp:'ひと',roma:'hito',id:'orang'},{jp:'ひかり',roma:'hikari',id:'cahaya'},{jp:'ひるごはん',roma:'hirugohan',id:'makan siang'}],
+  'ふ':[{jp:'ふゆ',roma:'fuyu',id:'musim dingin'},{jp:'ふく',roma:'fuku',id:'pakaian'},{jp:'ふとい',roma:'futoi',id:'gemuk/tebal'}],
+  'へ':[{jp:'へや',roma:'heya',id:'kamar'},{jp:'へた',roma:'heta',id:'tidak pandai'},{jp:'へいわ',roma:'heiwa',id:'damai'}],
+  'ほ':[{jp:'ほん',roma:'hon',id:'buku'},{jp:'ほし',roma:'hoshi',id:'bintang'},{jp:'ほとんど',roma:'hotondo',id:'hampir semua'}],
+  'ま':[{jp:'まち',roma:'machi',id:'kota'},{jp:'まいにち',roma:'mainichi',id:'setiap hari'},{jp:'まど',roma:'mado',id:'jendela'}],
+  'み':[{jp:'みず',roma:'mizu',id:'air'},{jp:'みせ',roma:'mise',id:'toko'},{jp:'みんな',roma:'minna',id:'semua orang'}],
+  'む':[{jp:'むし',roma:'mushi',id:'serangga'},{jp:'むすめ',roma:'musume',id:'anak perempuan'},{jp:'むずかしい',roma:'muzukashii',id:'sulit'}],
+  'め':[{jp:'め',roma:'me',id:'mata'},{jp:'めがね',roma:'megane',id:'kacamata'},{jp:'めずらしい',roma:'mezurashii',id:'langka'}],
+  'も':[{jp:'もの',roma:'mono',id:'benda'},{jp:'もり',roma:'mori',id:'hutan'},{jp:'もちろん',roma:'mochiron',id:'tentu saja'}],
+  'や':[{jp:'やさい',roma:'yasai',id:'sayuran'},{jp:'やすい',roma:'yasui',id:'murah'},{jp:'やまだ',roma:'yamada',id:'(nama keluarga)'}],
+  'ゆ':[{jp:'ゆき',roma:'yuki',id:'salju'},{jp:'ゆめ',roma:'yume',id:'mimpi'},{jp:'ゆっくり',roma:'yukkuri',id:'perlahan'}],
+  'よ':[{jp:'よる',roma:'yoru',id:'malam'},{jp:'よむ',roma:'yomu',id:'membaca'},{jp:'ようび',roma:'youbi',id:'hari (dalam seminggu)'}],
+  'ら':[{jp:'らいねん',roma:'rainen',id:'tahun depan'},{jp:'ラーメン',roma:'raamen',id:'ramen'},{jp:'らく',roma:'raku',id:'nyaman'}],
+  'り':[{jp:'りんご',roma:'ringo',id:'apel'},{jp:'りょこう',roma:'ryokou',id:'perjalanan'},{jp:'りゆう',roma:'riyuu',id:'alasan'}],
+  'る':[{jp:'るすばん',roma:'rusuban',id:'menjaga rumah'},{jp:'るーむ',roma:'ruumu',id:'kamar (dari room)'},{jp:'るすでん',roma:'rusuden',id:'pesan suara'}],
+  'れ':[{jp:'れきし',roma:'rekishi',id:'sejarah'},{jp:'れんしゅう',roma:'renshuu',id:'latihan'},{jp:'れいぞうこ',roma:'reizouko',id:'kulkas'}],
+  'ろ':[{jp:'ろうか',roma:'rouka',id:'koridor'},{jp:'ろっぽんぎ',roma:'roppongi',id:'Roppongi (daerah Tokyo)'},{jp:'ろくがつ',roma:'rokugatsu',id:'Juni'}],
+  'わ':[{jp:'わたし',roma:'watashi',id:'saya'},{jp:'わかい',roma:'wakai',id:'muda'},{jp:'わすれる',roma:'wasureru',id:'lupa'}],
+  'を':[{jp:'(partikel)',roma:'o/wo',id:'penanda objek'}],
+  'ん':[{jp:'パン',roma:'pan',id:'roti'},{jp:'でんしゃ',roma:'densha',id:'kereta'},{jp:'ほんだな',roma:'hondana',id:'rak buku'}],
+  // dakuten & gabungan (simple examples)
+  'が':[{jp:'がっこう',roma:'gakkou',id:'sekolah'},{jp:'がいこく',roma:'gaikoku',id:'luar negeri'}],
+  'ぎ':[{jp:'ぎんこう',roma:'ginkou',id:'bank'},{jp:'ぎじゅつ',roma:'gijutsu',id:'teknologi'}],
+  'ぐ':[{jp:'ぐあい',roma:'guai',id:'kondisi/keadaan'},{jp:'ぐんたい',roma:'guntai',id:'militer'}],
+  'げ':[{jp:'げんき',roma:'genki',id:'sehat/bersemangat'},{jp:'げつようび',roma:'getsuyoubi',id:'Senin'}],
+  'ご':[{jp:'ごはん',roma:'gohan',id:'nasi/makan'},{jp:'ごご',roma:'gogo',id:'sore hari'}],
+  'ざ':[{jp:'ざっし',roma:'zasshi',id:'majalah'}],
+  'じ':[{jp:'じかん',roma:'jikan',id:'waktu'},{jp:'じしょ',roma:'jisho',id:'kamus'}],
+  'ず':[{jp:'ずつ',roma:'zutsu',id:'masing-masing'},{jp:'ずっと',roma:'zutto',id:'terus-menerus'}],
+  'ぜ':[{jp:'ぜんぶ',roma:'zenbu',id:'semua'},{jp:'ぜったい',roma:'zettai',id:'pasti/mutlak'}],
+  'ぞ':[{jp:'ぞう',roma:'zou',id:'gajah'}],
+  'だ':[{jp:'だいがく',roma:'daigaku',id:'universitas'},{jp:'だれ',roma:'dare',id:'siapa'}],
+  'で':[{jp:'でんわ',roma:'denwa',id:'telepon'},{jp:'でぐち',roma:'deguchi',id:'pintu keluar'}],
+  'ど':[{jp:'どこ',roma:'doko',id:'di mana'},{jp:'どうぞ',roma:'douzo',id:'silakan'}],
+  'ば':[{jp:'ばす',roma:'basu',id:'bus'},{jp:'ばん',roma:'ban',id:'malam/nomor'}],
+  'び':[{jp:'びょういん',roma:'byouin',id:'rumah sakit'},{jp:'びじゅつかん',roma:'bijutsukan',id:'museum seni'}],
+  'ぶ':[{jp:'ぶんか',roma:'bunka',id:'budaya'},{jp:'ぶんぽう',roma:'bunpou',id:'tata bahasa'}],
+  'べ':[{jp:'べんきょう',roma:'benkyou',id:'belajar'},{jp:'べんとう',roma:'bentou',id:'bekal makan'}],
+  'ぼ':[{jp:'ぼうし',roma:'boushi',id:'topi'},{jp:'ぼく',roma:'boku',id:'saya (laki-laki)'}],
+  'ぱ':[{jp:'パーティー',roma:'paatii',id:'pesta'}],
+  'ぴ':[{jp:'ぴあの',roma:'piano',id:'piano'}],
+  'ぷ':[{jp:'プール',roma:'puuru',id:'kolam renang'}],
+  'ぺ':[{jp:'ペン',roma:'pen',id:'pena'}],
+  'ぽ':[{jp:'ポスト',roma:'posuto',id:'kotak surat'}],
+  'きゃ':[{jp:'きゃく',roma:'kyaku',id:'tamu'}],
+  'きゅ':[{jp:'きゅうり',roma:'kyuuri',id:'mentimun'}],
+  'きょ':[{jp:'きょうしつ',roma:'kyoushitsu',id:'ruang kelas'}],
+  'しゃ':[{jp:'しゃしん',roma:'shashin',id:'foto'}],
+  'しゅ':[{jp:'しゅくだい',roma:'shukudai',id:'PR/tugas'}],
+  'しょ':[{jp:'しょうがっこう',roma:'shougakkou',id:'SD'}],
+  'ちゃ':[{jp:'おちゃ',roma:'ocha',id:'teh'}],
+  'ちゅ':[{jp:'ちゅうがくせい',roma:'chuugakusei',id:'siswa SMP'}],
+  'ちょ':[{jp:'ちょっと',roma:'chotto',id:'sedikit'}],
+  'じゃ':[{jp:'じゃあ',roma:'jaa',id:'kalau begitu'}],
+  'じゅ':[{jp:'じゅぎょう',roma:'jugyou',id:'pelajaran/kelas'}],
+  'じょ':[{jp:'じょうず',roma:'jouzu',id:'pandai'}],
+};
+
+// ===== RENDER GRIDS =====
+function renderGrid(id, chars){
+  const el = document.getElementById('grid-'+id);
+  if(!el) return;
+  el.innerHTML = chars.map(h=>`
+    <div class="hira-card ${isLearned(h.c)?'learned':''}" onclick="openModal('${h.c}','${h.r}')" id="card-${h.c}">
+      <div class="hira-char">${h.c}</div>
+      <div class="hira-roma">${h.r}</div>
+    </div>
+  `).join('');
+}
+
+// ===== LEARNED TRACKING =====
+function loadLearned(){try{return new Set(JSON.parse(localStorage.getItem('hira_learned')||'[]'));}catch(e){return new Set();}}
+var learned = loadLearned();
+function isLearned(c){return learned.has(c);}
+function saveLearned(){try{localStorage.setItem('hira_learned',JSON.stringify([...learned]));}catch(e){}}
+
+Object.entries(hiraganaData).forEach(([k,v])=>renderGrid(k,v));
+function toggleLearned(){
+  const c = currentChar;
+  if(learned.has(c)){learned.delete(c);}else{learned.add(c);}
+  saveLearned();
+  updateLearnedBtn();
+  const card = document.getElementById('card-'+c);
+  if(card) card.classList.toggle('learned', learned.has(c));
+}
+function updateLearnedBtn(){
+  const btn = document.getElementById('learnedBtn');
+  if(learned.has(currentChar)){btn.textContent='✓ Sudah Dipelajari';btn.classList.add('done');}
+  else{btn.textContent='✓ Tandai Sudah Dipelajari';btn.classList.remove('done');}
+}
+
+// ===== MODAL =====
+var currentChar='', currentRoma='';
+var COLORS=['#ff6b6b','#ffa94d','#51cf66','#339af0','#cc5de8','#f06595'];
+function openModal(c,r){
+  currentChar=c; currentRoma=r;
+  document.getElementById('modalChar').textContent=c;
+  document.getElementById('modalReading').textContent=r.toUpperCase();
+  document.getElementById('modalRomaji').textContent='Romaji: '+r;
+  const col = COLORS[Math.floor(Math.random()*COLORS.length)];
+  document.getElementById('modalHero').style.background=`linear-gradient(135deg,${col}22,${col}44)`;
+  document.getElementById('modalChar').style.color=col;
+  // words
+  const words = wordExamples[c]||[{jp:c,roma:r,id:'(contoh kata)'}];
+  document.getElementById('wordList').innerHTML=words.map(w=>`
+    <div class="word-item">
+      <div>
+        <div class="word-jp">${w.jp} <span style="font-size:12px;color:var(--faint)">(${w.roma})</span></div>
+        <div class="word-id">${w.id}</div>
+      </div>
+      <button class="word-speak" onclick="speak('${w.jp}')" title="Dengarkan">🔊</button>
+    </div>
+  `).join('');
+  updateLearnedBtn();
+  document.getElementById('modalOverlay').classList.add('open');
+  renderStrokeSteps(c);
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+
+// ===== STROKE ORDER DATA (SVG paths, viewBox 0 0 54 54) =====
+var strokeSVG = {
+  'あ':['M27,8 C22,10 16,16 16,22 C16,28 20,30 27,30 C34,30 40,26 40,20','M27,30 C27,38 24,44 18,48','M10,36 C15,34 28,32 38,36 C45,39 47,46 42,50 C37,54 26,52 20,47'],
+  'い':['M18,12 C16,22 15,32 16,42 C17,47 19,50 22,50','M38,10 C36,22 34,34 32,44 C30,50 27,53 23,53'],
+  'う':['M27,8 L27,14','M14,22 C20,16 34,16 40,22 C46,28 42,40 27,48 C18,53 10,50 10,42'],
+  'え':['M10,20 L44,20','M27,8 L27,36','M14,40 C20,38 32,38 40,42 C46,46 44,52 38,54'],
+  'お':['M12,18 L42,18','M27,8 C27,28 25,40 20,50','M14,34 C20,30 34,30 42,34 C48,38 46,48 38,52 C30,56 16,52 12,44'],
+  'か':['M22,8 C20,24 18,38 17,48','M10,26 L42,22','M34,22 C36,30 38,40 36,50 C34,56 28,58 22,54'],
+  'き':['M10,16 L44,14','M10,30 L44,28','M27,8 C26,36 24,46 20,54','M34,30 C36,38 40,46 38,54'],
+  'く':['M38,10 C28,22 16,34 12,44 C10,50 14,54 22,54 C30,54 40,48 44,40'],
+  'け':['M18,8 C16,28 14,42 13,54','M13,24 L38,20','M30,20 C32,32 34,44 32,54'],
+  'こ':['M10,20 L44,18','M10,42 L44,40'],
+  'さ':['M10,18 L44,16','M27,8 C26,24 24,34 22,40','M30,28 C32,36 36,44 34,52 C32,58 24,58 18,54 C12,50 10,42 14,36'],
+  'し':['M20,8 C18,26 18,40 20,50 C22,58 30,60 40,54 C46,50 48,42 46,36'],
+  'す':['M10,18 L44,16','M27,8 C26,28 24,38 22,46','M16,30 C22,26 36,26 42,32 C48,38 44,50 34,54 C24,58 12,54 10,46'],
+  'せ':['M24,8 C22,26 20,40 18,52','M10,22 L38,20','M38,20 C40,32 38,44 32,52 C26,58 14,56 10,48'],
+  'そ':['M10,18 C20,16 36,14 44,18 C46,22 40,30 32,34','M28,34 C36,32 44,36 46,42 C48,50 40,56 28,58 C16,60 8,54 10,44'],
+  'た':['M22,8 C20,26 18,40 17,52','M10,22 L44,18','M30,20 C32,30 34,40 30,50'],
+  'ち':['M27,10 C18,18 12,28 14,38 C16,46 24,50 34,48 C42,46 46,38 44,28 C42,20 34,14 27,16','M24,48 C24,54 26,58 30,60 C36,62 44,56 44,46'],
+  'つ':['M12,24 C18,14 30,10 40,14 C48,18 50,28 46,38 C42,48 28,54 18,50 C8,46 8,34 14,26'],
+  'て':['M10,20 L44,17','M27,10 C26,28 26,40 28,50 C30,58 36,62 44,58'],
+  'と':['M26,10 C24,26 22,40 22,52','M14,28 C20,24 30,24 38,28 C44,34 42,46 34,52 C26,58 14,54 12,46'],
+  'な':['M22,12 C14,22 10,32 12,40 C14,48 22,52 32,50 C40,48 44,38 40,28 C36,18 24,12 18,14','M30,10 C28,24 26,34 24,40','M10,42 C16,38 28,38 38,44 C46,50 48,58 40,64','M36,32 C40,36 46,42 44,50'],
+  'に':['M18,8 C16,28 14,42 13,54','M13,30 L34,26','M38,8 C36,28 34,42 33,54'],
+  'ぬ':['M20,12 C12,22 8,34 12,44 C16,52 26,54 36,50 C44,46 46,34 40,24 C34,14 22,10 16,12','M28,12 C26,30 26,44 28,54 C30,62 38,66 46,60 C52,56 52,44 46,34 C42,26 36,22 32,24'],
+  'ね':['M20,12 C12,22 8,34 12,44 C16,52 26,54 36,50 C44,46 46,34 40,24 C34,14 22,10 16,12','M28,12 C26,30 26,44 30,52 C34,58 42,58 46,50'],
+  'の':['M30,10 C18,12 10,20 10,32 C10,44 18,52 30,52 C42,52 50,44 48,32 C46,22 38,14 28,14 C20,14 14,20 14,28'],
+  'は':['M18,8 C16,28 14,42 13,54','M13,26 C18,22 28,20 34,24 C40,28 40,38 32,44 C24,50 14,46 13,38','M34,24 C38,28 44,36 46,46 C48,56 42,62 34,62 C26,62 20,56 18,48'],
+  'ひ':['M18,16 C10,28 8,42 12,52 C16,60 26,62 36,58 C46,52 50,40 46,28 C42,16 30,10 20,14 C14,16 12,22 14,28'],
+  'ふ':['M27,6 L27,14','M10,22 L44,20','M12,36 C8,44 10,52 18,56 C26,60 36,56 38,48 C40,42 36,36 28,34','M38,36 C42,42 44,50 40,56 C38,60 32,62 26,60'],
+  'へ':['M8,30 C16,14 32,14 40,18 C46,22 48,32 44,42'],
+  'ほ':['M18,8 C16,28 14,42 13,54','M13,24 L42,22','M30,8 C28,28 26,42 25,54','M16,42 C12,50 14,58 20,60 C28,64 36,58 38,50 C40,42 36,36 28,36'],
+  'ま':['M10,20 L44,18','M10,34 L44,32','M27,32 C24,42 18,50 10,56'],
+  'み':['M18,16 C10,26 8,38 12,48 C16,56 26,58 34,54 C42,50 46,38 42,26 C38,14 26,8 18,12','M30,16 C28,32 28,44 32,54 C34,60 42,62 48,56 C52,50 50,40 46,30'],
+  'む':['M14,22 C18,16 30,14 38,18 C44,22 44,32 36,38 C28,44 16,42 12,34 C10,26 14,20 20,18','M27,38 C26,46 28,54 32,60'],
+  'め':['M16,18 C8,28 6,40 12,50 C18,58 28,58 36,52 C42,46 42,34 36,24 C30,14 18,12 12,16','M30,18 C28,30 30,44 36,54 C40,62 48,64 50,54 C52,44 48,32 42,22'],
+  'も':['M27,10 L27,22','M10,22 L44,20','M10,36 L44,34','M27,34 C24,44 18,52 10,58'],
+  'や':['M16,18 C8,30 8,44 14,54 C18,60 26,62 32,58 C38,54 40,44 36,32 C32,20 22,12 16,14','M32,14 C36,24 40,36 42,50 C44,58 44,64 40,66','M34,36 L44,34'],
+  'ゆ':['M10,26 C14,18 22,14 28,16 C34,18 36,26 32,36 C28,46 18,50 10,46 C6,42 8,34 12,28','M36,10 C34,28 32,44 32,56 C32,64 34,70 38,72'],
+  'よ':['M27,14 L27,28','M10,24 L44,22','M10,40 C14,36 26,34 38,38 C44,42 44,52 36,58 C28,64 14,62 10,54'],
+  'ら':['M16,14 C10,26 8,38 12,48 C16,58 26,60 34,56 C42,50 44,38 38,26 C32,14 22,10 16,12','M30,14 C32,26 36,40 38,54 C40,64 38,72 30,76 C24,78 16,74 12,66'],
+  'り':['M20,10 C18,26 16,40 15,52 C14,60 16,66 20,68','M38,10 C36,26 34,40 30,52 C26,62 18,70 10,74'],
+  'る':['M27,10 C18,14 10,20 10,30 C10,38 16,44 26,46 C36,46 44,40 44,30 C44,22 36,16 26,18 C18,20 14,26 16,34 C18,40 26,44 34,42 C40,40 44,34 42,26'],
+  'れ':['M18,8 C16,28 14,42 13,54','M13,26 C18,22 28,20 34,24 C40,28 40,38 32,44 C24,50 14,46 13,38','M34,24 C38,32 44,44 46,56 C48,66 44,74 36,76 C28,78 20,72 16,64'],
+  'ろ':['M10,22 L44,20','M44,20 C46,32 44,44 38,54 C32,62 20,66 10,60'],
+  'わ':['M22,12 C14,22 10,34 12,44 C14,54 22,58 32,56 C40,54 44,44 40,32 C36,20 26,12 20,14','M38,8 C36,28 34,42 33,54'],
+  'を':['M10,16 L44,14','M10,28 L44,26','M27,26 C24,38 18,48 10,56'],
+  'ん':['M18,12 C22,8 34,8 40,14 C46,20 46,32 38,42 C30,52 18,56 12,52 C8,48 10,40 14,34 C18,28 22,28 24,34 C26,40 22,48 16,54 C12,58 8,60 6,62'],
+  // DAKUTEN - goresan dakuten tambahan
+  'が':['M22,8 C20,24 18,38 17,48','M10,26 L42,22','M34,22 C36,30 38,40 36,50 C34,56 28,58 22,54','M44,6 L48,12','M47,4 L51,10'],
+  'ぎ':['M10,16 L44,14','M10,30 L44,28','M27,8 C26,36 24,46 20,54','M34,30 C36,38 40,46 38,54','M44,6 L48,12','M47,4 L51,10'],
+  'ぐ':['M38,10 C28,22 16,34 12,44 C10,50 14,54 22,54 C30,54 40,48 44,40','M44,6 L48,12','M47,4 L51,10'],
+  'げ':['M18,8 C16,28 14,42 13,54','M13,24 L38,20','M30,20 C32,32 34,44 32,54','M44,6 L48,12','M47,4 L51,10'],
+  'ご':['M10,20 L44,18','M10,42 L44,40','M44,6 L48,12','M47,4 L51,10'],
+  'ざ':['M10,18 L44,16','M27,8 C26,24 24,34 22,40','M30,28 C32,36 36,44 34,52 C32,58 24,58 18,54 C12,50 10,42 14,36','M44,6 L48,12','M47,4 L51,10'],
+  'じ':['M20,8 C18,26 18,40 20,50 C22,58 30,60 40,54 C46,50 48,42 46,36','M44,6 L48,12','M47,4 L51,10'],
+  'ず':['M10,18 L44,16','M27,8 C26,28 24,38 22,46','M16,30 C22,26 36,26 42,32 C48,38 44,50 34,54 C24,58 12,54 10,46','M44,6 L48,12','M47,4 L51,10'],
+  'ぜ':['M24,8 C22,26 20,40 18,52','M10,22 L38,20','M38,20 C40,32 38,44 32,52 C26,58 14,56 10,48','M44,6 L48,12','M47,4 L51,10'],
+  'ぞ':['M10,18 C20,16 36,14 44,18 C46,22 40,30 32,34','M28,34 C36,32 44,36 46,42 C48,50 40,56 28,58 C16,60 8,54 10,44','M44,6 L48,12','M47,4 L51,10'],
+  'だ':['M22,8 C20,26 18,40 17,52','M10,22 L44,18','M30,20 C32,30 34,40 30,50','M44,6 L48,12','M47,4 L51,10'],
+  'で':['M10,20 L44,17','M27,10 C26,28 26,40 28,50 C30,58 36,62 44,58','M44,6 L48,12','M47,4 L51,10'],
+  'ど':['M26,10 C24,26 22,40 22,52','M14,28 C20,24 30,24 38,28 C44,34 42,46 34,52 C26,58 14,54 12,46','M44,6 L48,12','M47,4 L51,10'],
+  'ば':['M18,8 C16,28 14,42 13,54','M13,26 C18,22 28,20 34,24 C40,28 40,38 32,44 C24,50 14,46 13,38','M34,24 C38,28 44,36 46,46 C48,56 42,62 34,62 C26,62 20,56 18,48','M44,6 L48,12','M47,4 L51,10'],
+  'び':['M18,16 C10,28 8,42 12,52 C16,60 26,62 36,58 C46,52 50,40 46,28 C42,16 30,10 20,14 C14,16 12,22 14,28','M44,6 L48,12','M47,4 L51,10'],
+  'ぶ':['M27,6 L27,14','M10,22 L44,20','M12,36 C8,44 10,52 18,56 C26,60 36,56 38,48 C40,42 36,36 28,34','M38,36 C42,42 44,50 40,56 C38,60 32,62 26,60','M44,6 L48,12','M47,4 L51,10'],
+  'べ':['M8,30 C16,14 32,14 40,18 C46,22 48,32 44,42','M44,6 L48,12','M47,4 L51,10'],
+  'ぼ':['M18,8 C16,28 14,42 13,54','M13,24 L42,22','M30,8 C28,28 26,42 25,54','M16,42 C12,50 14,58 20,60 C28,64 36,58 38,50 C40,42 36,36 28,36','M44,6 L48,12','M47,4 L51,10'],
+  // HANDAKUTEN (maru)
+  'ぱ':['M18,8 C16,28 14,42 13,54','M13,26 C18,22 28,20 34,24 C40,28 40,38 32,44 C24,50 14,46 13,38','M34,24 C38,28 44,36 46,46 C48,56 42,62 34,62 C26,62 20,56 18,48','M46,4 C50,4 52,8 50,12 C48,16 44,16 42,12 C42,8 44,4 46,4 Z'],
+  'ぴ':['M18,16 C10,28 8,42 12,52 C16,60 26,62 36,58 C46,52 50,40 46,28 C42,16 30,10 20,14 C14,16 12,22 14,28','M46,4 C50,4 52,8 50,12 C48,16 44,16 42,12 C42,8 44,4 46,4 Z'],
+  'ぷ':['M27,6 L27,14','M10,22 L44,20','M12,36 C8,44 10,52 18,56 C26,60 36,56 38,48 C40,42 36,36 28,34','M38,36 C42,42 44,50 40,56 C38,60 32,62 26,60','M46,4 C50,4 52,8 50,12 C48,16 44,16 42,12 C42,8 44,4 46,4 Z'],
+  'ぺ':['M8,30 C16,14 32,14 40,18 C46,22 48,32 44,42','M46,4 C50,4 52,8 50,12 C48,16 44,16 42,12 C42,8 44,4 46,4 Z'],
+  'ぽ':['M18,8 C16,28 14,42 13,54','M13,24 L42,22','M30,8 C28,28 26,42 25,54','M16,42 C12,50 14,58 20,60 C28,64 36,58 38,50 C40,42 36,36 28,36','M46,4 C50,4 52,8 50,12 C48,16 44,16 42,12 C42,8 44,4 46,4 Z'],
+};
+
+var STROKE_COLORS=['#ff6b6b','#339af0','#51cf66','#cc5de8','#ffa94d','#f06595'];
+
+function renderStrokeSteps(ch){
+  var wrap=document.getElementById('strokeSteps');
+  var strokes=strokeSVG[ch];
+  if(!strokes||strokes.length===0){
+    wrap.innerHTML='<div style="font-size:13px;color:var(--muted);text-align:center;padding:.5rem;">Data goresan belum tersedia.</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<strokes.length;i++){
+    var col=STROKE_COLORS[i%STROKE_COLORS.length];
+    var paths='';
+    // previous strokes in light grey
+    for(var j=0;j<i;j++){
+      paths+='<path d="'+strokes[j]+'" stroke="#d0c8be" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    // current stroke in color
+    paths+='<path d="'+strokes[i]+'" stroke="'+col+'" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    // numbered dot at start
+    var m=strokes[i].match(/M\s*([\d.]+),([\d.]+)/);
+    if(m){
+      var cx=(parseFloat(m[1])).toFixed(1);
+      var cy=(parseFloat(m[2])).toFixed(1);
+      paths+='<circle cx="'+cx+'" cy="'+cy+'" r="5" fill="'+col+'"/>';
+      paths+='<text x="'+cx+'" y="'+(parseFloat(cy)+3.5)+'" text-anchor="middle" font-size="6.5" font-weight="bold" fill="white" font-family="Nunito,sans-serif">'+(i+1)+'</text>';
+    }
+    html+='<div class="stroke-step">'
+      +'<svg viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">'
+      +'<line x1="27" y1="0" x2="27" y2="54" stroke="#ece6dc" stroke-width="0.8"/>'
+      +'<line x1="0" y1="27" x2="54" y2="27" stroke="#ece6dc" stroke-width="0.8"/>'
+      +paths
+      +'</svg>'
+      +'<div class="stroke-step-num">'+( i+1)+'</div>'
+      +'</div>';
+  }
+  wrap.innerHTML=html;
+}
+
+// ===== SPEECH =====
+function speak(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='ja-JP';u.rate=0.85;
+  window.speechSynthesis.speak(u);
+}
+function speakChar(){speak(currentChar);}
+
+// ===== TABS =====
+function switchTab(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='kuis')initQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== QUIZ =====
+var quizType='hira2roma', quizPool=[], quizIdx=0, quizScore=0, answered=false;
+function setQuizType(type,btn){
+  quizType=type;
+  document.querySelectorAll('.quiz-type-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  initQuiz();
+}
+function getAllChars(){
+  return Object.values(hiraganaData).flat();
+}
+function shuffle(arr){return arr.sort(()=>Math.random()-.5);}
+function initQuiz(){
+  quizPool=shuffle(getAllChars().filter(h=>h.c!=='を'));
+  quizIdx=0;quizScore=0;answered=false;
+  renderQuiz();
+}
+function renderQuiz(){
+  const wrap=document.getElementById('quiz-container');
+  if(quizIdx>=quizPool.length){
+    const pct=Math.round(quizScore/quizPool.length*100);
+    const emoji=pct>=80?'🎉':pct>=50?'😊':'💪';
+    wrap.innerHTML=`<div class="quiz-result">
+      <div class="big">${emoji}</div>
+      <h3>Skor kamu: ${quizScore}/${quizPool.length}</h3>
+      <p>${pct}% benar — ${pct>=80?'Luar biasa! Kamu sudah menguasai hiragana!':pct>=50?'Bagus! Terus berlatih ya!':'Jangan menyerah, ulangi lagi!'}</p>
+      <button class="quiz-restart" onclick="initQuiz()">🔁 Ulangi Kuis</button>
+    </div>`;
+    return;
+  }
+  const cur=quizPool[quizIdx];
+  // wrong choices
+  const wrongs=shuffle(getAllChars().filter(h=>h.r!==cur.r&&h.c!==cur.c)).slice(0,3);
+  const choices=shuffle([cur,...wrongs]);
+  const pct=Math.round(quizIdx/quizPool.length*100);
+  wrap.innerHTML=`
+    <div class="quiz-score-bar">
+      <span class="quiz-score">Soal ${quizIdx+1}/${quizPool.length}</span>
+      <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${pct}%"></div></div>
+      <span class="quiz-score">✓ ${quizScore}</span>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-question">${quizType==='hira2roma'?cur.c:cur.r}</div>
+      <div class="quiz-hint">${quizType==='hira2roma'?'Pilih romaji yang benar:':'Pilih hiragana yang benar:'}</div>
+      <div class="quiz-choices">
+        ${choices.map(ch=>`
+          <button class="quiz-choice" onclick="checkAnswer(this,'${ch.r}','${cur.r}')">
+            ${quizType==='hira2roma'?ch.r:ch.c}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <button class="quiz-next" id="quizNext" onclick="nextQuestion()">Soal Berikutnya →</button>
+  `;
+}
+function checkAnswer(btn,chosen,correct){
+  if(answered)return;
+  answered=true;
+  document.querySelectorAll('.quiz-choice').forEach(b=>b.disabled=true);
+  if(chosen===correct){btn.classList.add('correct');quizScore++;speak(quizPool[quizIdx].c);}
+  else{
+    btn.classList.add('wrong');
+    document.querySelectorAll('.quiz-choice').forEach(b=>{
+      const val=b.textContent.trim();
+      const matchRoma=quizType==='hira2roma'&&val===correct;
+      const matchHira=quizType==='roma2hira'&&quizPool[quizIdx].c===val;
+      if(matchRoma||matchHira)b.classList.add('correct');
+    });
+  }
+  document.getElementById('quizNext').style.display='block';
+}
+function nextQuestion(){quizIdx++;answered=false;renderQuiz();}
+
+// init — tunggu DOM siap
+window.addEventListener('DOMContentLoaded', function(){
+  // ready
+});
+</script>
+</body>
+</html>
